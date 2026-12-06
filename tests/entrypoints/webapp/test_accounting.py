@@ -7,11 +7,12 @@ from unittest.mock import patch
 
 from repository import PostgresRepository
 from src import model, services
+from src.utils.helpers import get_month_start, get_month_end
 from src.entrypoints.webapp.app import server
 from src.entrypoints.webapp.blueprints.accounting.forms import (
     DeleteTransactionForm,
+    TransactionFilterForm,
     NonPhysicalValuationFilterForm,
-    NonPhysicalAccountOptionDTO,
     NonPhysicalAccountOptionDTO,
 )
 from src.dto import CreateAccountDTO, CreateTransactionDTO
@@ -822,3 +823,17 @@ def test_non_physical_accounts_page_filter_by_multiple_account_ids_query_params(
     assert response.status_code == 200
     assert b"Alpha Crypto" in response.data
     assert b"120.00" in response.data
+
+
+def test_transaction_filter_form_default_dates():
+    """
+    GIVEN a TransactionFilterForm instantiated without query parameters
+    WHEN to_dto is called
+    THEN start_date and end_date should default to the current month start and end dates.
+    """
+    with server.test_request_context():
+        form = TransactionFilterForm(meta={"csrf": False})
+        dto = form.to_dto()
+
+        assert dto.start_date == get_month_start()
+        assert dto.end_date == get_month_end()

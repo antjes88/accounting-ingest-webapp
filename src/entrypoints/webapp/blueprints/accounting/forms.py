@@ -13,6 +13,8 @@ from wtforms import (
 from wtforms.validators import DataRequired, optional
 import datetime as dt
 
+from src.utils.helpers import get_month_start, get_month_end
+
 from src.dto import (
     CreateTransactionDTO,
     CreateAccountDTO,
@@ -195,16 +197,13 @@ class TransactionFilterForm(FlaskForm):
         "From Date",
         validators=[optional()],
         format="%Y-%m-%d",
-        default=dt.date.today().replace(day=1),
+        default=get_month_start,
     )
     end_date = DateField(
         "To Date",
         validators=[optional()],
         format="%Y-%m-%d",
-        default=(
-            dt.date.today().replace(month=dt.date.today().month + 1).replace(day=1)
-            - dt.timedelta(days=1)
-        ),
+        default=get_month_end,
     )
     submit = SubmitField("Filter")
 

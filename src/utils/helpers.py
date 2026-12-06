@@ -1,3 +1,4 @@
+import calendar
 from decimal import Decimal
 from typing import Optional
 from collections import defaultdict
@@ -11,6 +12,17 @@ from src.dto import (
     MonthlyValuationEntryDTO,
     NonPhysicalValuationViewDTO,
 )
+
+
+def get_month_start(reference_date: Optional[date] = None) -> date:
+    target = reference_date or date.today()
+    return target.replace(day=1)
+
+
+def get_month_end(reference_date: Optional[date] = None) -> date:
+    target = reference_date or date.today()
+    last_day = calendar.monthrange(target.year, target.month)[1]
+    return target.replace(day=last_day)
 
 
 def _generate_month_range(start_ym: str, end_ym: str) -> list[str]:

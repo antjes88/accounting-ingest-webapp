@@ -10,6 +10,8 @@ from src.dto import (
     MonthlyValuationEntryDTO,
 )
 from src.utils.helpers import (
+    get_month_start,
+    get_month_end,
     _generate_month_range,
     to_account_options,
     resolve_active_accounts,
@@ -454,3 +456,27 @@ def test_filter_entries_by_date(
     filtered = filter_entries_by_date(entries, filter_dto)
 
     assert [e.year_month for e in filtered] == expected_yms
+
+
+@pytest.mark.parametrize(
+    "reference_date, expected_start, expected_end",
+    [
+        (date(2026, 12, 6), date(2026, 12, 1), date(2026, 12, 31)),
+        (date(2026, 1, 31), date(2026, 1, 1), date(2026, 1, 31)),
+        (date(2024, 2, 15), date(2024, 2, 1), date(2024, 2, 29)),
+        (date(2025, 2, 15), date(2025, 2, 1), date(2025, 2, 28)),
+        (date(2026, 4, 30), date(2026, 4, 1), date(2026, 4, 30)),
+    ],
+)
+def test_get_month_start_and_end(
+    reference_date: date,
+    expected_start: date,
+    expected_end: date,
+):
+    """
+    GIVEN a reference date across edge-case months (December, 31st, leap/non-leap February, 30-day month)
+    WHEN get_month_start and get_month_end are called
+    THEN they should return the first and last day of that month without raising ValueError.
+    """
+    assert get_month_start(reference_date) == expected_start
+    assert get_month_end(reference_date) == expected_end
